@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#FF6B9D">
+    <title>姐姐健康周期</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+        :root{--primary:#FF6B9D;--secondary:#4ECDC4;--bg:#F7F9FC;--card:#FFF;--text:#2C3E50;--text-light:#7F8C8D}
+        body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:80px}
+        .header{background:linear-gradient(135deg,var(--primary) 0%,#FF8E53 100%);color:#fff;padding:20px;padding-top:50px;border-radius:0 0 20px 20px;box-shadow:0 4px 20px rgba(0,0,0,0.1)}
+        .header h1{font-size:24px;margin-bottom:5px}
+        .header p{opacity:.9;font-size:14px}
+        .container{padding:20px;max-width:600px;margin:0 auto}
+        .card{background:var(--card);border-radius:16px;padding:20px;margin-bottom:15px;box-shadow:0 4px 20px rgba(0,0,0,0.08)}
+        .card-title{font-size:18px;font-weight:700;margin-bottom:15px;display:flex;align-items:center;gap:8px}
+        .form-group{margin-bottom:16px}
+        .form-label{display:block;font-size:14px;color:var(--text-light);margin-bottom:6px;font-weight:500}
+        .form-input,.form-select,.form-textarea{width:100%;padding:12px 16px;border:2px solid #E1E8ED;border-radius:12px;font-size:16px;background:#fff}
+        .btn{width:100%;padding:14px;border:none;border-radius:12px;font-size:16px;font-weight:600;background:linear-gradient(135deg,var(--primary) 0%,#FF8E53 100%);color:#fff;box-shadow:0 4px 15px rgba(255,107,157,0.4);cursor:pointer}
+        .quick-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+        .tag{padding:6px 12px;background:var(--bg);border:1px solid #E1E8ED;border-radius:20px;font-size:13px;cursor:pointer}
+        .tag.selected{background:#FFE0E9;border-color:var(--primary);color:var(--primary)}
+        .metric-grid{display:grid;grid-template:1fr 1fr/1fr 1fr;gap:12px}
+        .hidden{display:none}
+        .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:10px 0;box-shadow:0 -4px 20px rgba(0,0,0,0.1)}
+        .nav-item{display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px 20px;color:var(--text-light);background:none;border:none;font-size:12px}
+        .nav-item.active{color:var(--primary)}
+        .nav-icon{font-size:24px}
+        .toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.8);color:#fff;padding:15px 30px;border-radius:25px;display:none;z-index:1000}
+        .phase-box{background:linear-gradient(135deg,#f093fb 0%,#f5576c 100%);color:#fff;padding:15px;border-radius:12px;margin-top:10px;font-size:14px}
+        .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:15px}
+        .stat-box{background:var(--bg);padding:10px;border-radius:10px;text-align:center}
+        .stat-number{font-size:20px;font-weight:700;color:var(--primary)}
+        .stat-label{font-size:11px;color:var(--text-light)}
+        .slider{width:100%;height:6px;border-radius:3px;background:#E1E8ED;outline:none;-webkit-appearance:none}
+        .slider::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--primary);cursor:pointer}
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>🌸 姐姐健康周期</h1>
+    <p>108拜 · 周期追踪 · 去焦虑称重</p>
+    <div style="margin-top:10px;font-size:13px;opacity:.9">当前阶段: <span id="phaseText">点击设置周期</span></div>
+</div>
+
+<div class="container">
+    <!-- 记录页 -->
+    <div id="recordPage" class="page">
+        <div class="card">
+            <div class="card-title">🧘‍♀️ 108拜记录</div>
+            <div class="stats-grid">
+                <div class="stat-box"><div class="stat-number" id="todayBows">0</div><div class="stat-label">今日</div></div>
+                <div class="stat-box"><div class="stat-number" id="weekBows">0</div><div class="stat-label">本周</div></div>
+                <div class="stat-box"><div class="stat-number" id="totalBows">0</div><div class="stat-label">累计</div></div>
+            </div>
+            <div class="form-group" style="margin-top:15px">
+                <input type="number" class="form-input" id="bowInput" placeholder="输入今日拜数 (如108)">
+            </div>
+            <div class="quick-tags">
+                <span class="tag" onclick="addBows(36)">36拜</span>
+                <span class="tag" onclick="addBows(54)">54拜</span>
+                <span class="tag" onclick="addBows(108)">108拜</span>
+            </div>
+            <button class="btn" style="margin-top:10px" onclick="saveBows()">记录拜忏</button>
+        </div>
+
+        <div class="card">
+            <div class="card-title">⚖️ 身体测量 (建议晨起空腹)</div>
+            <div class="metric-grid">
+                <input type="number" class="form-input" id="weight" placeholder="体重kg" step="0.1">
+                <input type="number" class="form-input" id="waist" placeholder="腰围cm" step="0.5">
+                <input type="number" class="form-input" id="hip" placeholder="臀围cm" step="0.5">
+                <input type="number" class="form-input" id="fat" placeholder="体脂%" step="0.1">
+            </div>
+            <div class="form-group" style="margin-top:10px">
+                <select class="form-select" id="measureContext">
+                    <option value="morning">晨起空腹测量</option>
+                    <option value="period">经期中 (水分潴留)</option>
+                    <option value="follicular">卵泡期 (最佳窗口)</option>
+                    <option value="luteal">黄体期 (体重↑正常)</option>
+                </select>
+            </div>
+            <button class="btn" onclick="saveBody()">保存测量</button>
+            <div class="phase-box" id="bodyTip" style="display:none;margin-top:10px"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">🌙 周期设定</div>
+            <div class="form-group">
+                <label class="form-label">最近一次月经首日</label>
+                <input type="date" class="form-input" id="periodDate">
+            </div>
+            <div class="form-group">
+                <label class="form-label">周期长度(天)</label>
+                <input type="number" class="form-input" id="cycleDays" value="28" min="21" max="35">
+            </div>
+            <button class="btn" style="background:var(--secondary)" onclick="saveCycle()">更新周期</button>
+        </div>
+
+        <div class="card">
+            <div class="card-title">😊 今日状态</div>
+            <div class="form-group">
+                <label class="form-label">疲劳度 (1-10)</label>
+                <input type="range" class="slider" id="fatigue" min="1" max="10" value="5" oninput="document.getElementById('fval').innerText=this.value">
+                <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-light)">
+                    <span>轻松</span><span id="fval">5</span><span> exhausted</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">身体反应</label>
+                <div class="quick-tags">
+                    <span class="tag" onclick="this.classList.toggle('selected')">腹胀</span>
+                    <span class="tag" onclick="this.classList.toggle('selected')">乳房胀痛</span>
+                    <span class="tag" onclick="this.classList.toggle('selected')">水肿</span>
+                    <span class="tag" onclick="this.classList.toggle('selected')">无不适</span>
+                </div>
+            </div>
+            <button class="btn" onclick="saveStatus()">保存状态</button>
+        </div>
+    </div>
+
+    <!-- 数据页 -->
+    <div id="dataPage" class="page hidden">
+        <div class="card">
+            <div class="card-title">📊 本周统计</div>
+            <div id="weekStats">暂无数据，开始记录吧</div>
+        </div>
+        <div class="card">
+            <div class="card-title">💾 数据管理</div>
+            <button class="btn" style="background:#333;margin-bottom:10px" onclick="exportData()">导出备份</button>
+            <button class="btn" style="background:var(--danger)" onclick="clearData()">清空数据</button>
+        </div>
+    </div>
+</div>
+
+<div class="bottom-nav">
+    <button class="nav-item active" onclick="showPage('record')">
+        <span class="nav-icon">📝</span>
+        <span>记录</span>
+    </button>
+    <button class="nav-item" onclick="showPage('data')">
+        <span class="nav-icon">📊</span>
+        <span>数据</span>
+    </button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let data = JSON.parse(localStorage.getItem('healthData') || '{"bows":[],"body":[],"cycle":{},"status":[]}');
+
+function showPage(p) {
+    document.querySelectorAll('.page').forEach(x => x.classList.add('hidden'));
+    document.getElementById(p + 'Page').classList.remove('hidden');
+    document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
+    event.target.closest('.nav-item').classList.add('active');
+    if (p === 'data') updateStats();
+}
+
+function addBows(n) { document.getElementById('bowInput').value = n; }
+
+function saveBows() {
+    const n = parseInt(document.getElementById('bowInput').value) || 0;
+    if (!n) return show('请输入拜数');
+    const today = new Date().toISOString().split('T')[0];
+    data.bows.push({date: today, count: n, time: Date.now()});
+    save(); updateStats(); show(`已记录 ${n} 拜`);
+    document.getElementById('bowInput').value = '';
+}
+
+function saveBody() {
+    const w = parseFloat(document.getElementById('weight').value);
+    if (!w) return show('请输入体重');
+    const ctx = document.getElementById('measureContext').value;
+    const record = {
+        date: new Date().toISOString().split('T')[0],
+        weight: w,
+        waist: document.getElementById('waist').value,
+        hip: document.getElementById('hip').value,
+        fat: document.getElementById('fat').value,
+        context: ctx
+    };
+    data.body.push(record);
+    save();
+    
+    let tip = '';
+    if (ctx === 'period') tip = '经期体重可能因水分潴留增加1-3kg，这是正常的激素波动，不必焦虑。建议月经干净后第3天再测。';
+    else if (ctx === 'follicular') tip = '卵泡期是最佳测量窗口，雌激素上升，水肿消退。当前数据可作为月度基准。';
+    else if (ctx === 'luteal') tip = '黄体期体重通常比卵泡期高1-2kg，属正常生理现象，并非脂肪增加。';
+    else tip = '建议固定每天晨起空腹测量，以获得可比性数据。';
+    
+    document.getElementById('bodyTip').style.display = 'block';
+    document.getElementById('bodyTip').textContent = '💡 ' + tip;
+    show('测量已保存');
+}
+
+function saveCycle() {
+    data.cycle = {
+        last: document.getElementById('periodDate').value,
+        days: parseInt(document.getElementById('cycleDays').value)
+    };
+    save();
+    updatePhase();
+    show('周期已更新');
+}
+
+function updatePhase() {
+    if (!data.cycle.last) return;
+    const last = new Date(data.cycle.last);
+    const today = new Date();
+    const day = Math.floor((today - last) / 86400000) % data.cycle.days;
+    let phase = '';
+    if (day < 5) phase = `月经期 (第${day+1}天) - 体重可能上升，属正常`;
+    else if (day < 14) phase = `卵泡期 (第${day+1}天) - 最佳测量窗口`;
+    else if (day < 16) phase = `排卵期 (第${day+1}天) - 能量最佳`;
+    else phase = `黄体期 (第${day+1}天) - 可能PMS症状`;
+    document.getElementById('phaseText').textContent = phase;
+}
+
+function saveStatus() {
+    data.status.push({
+        date: new Date().toISOString().split('T')[0],
+        fatigue: document.getElementById('fatigue').value,
+        symptoms: Array.from(document.querySelectorAll('.selected')).map(x => x.textContent)
+    });
+    save();
+    show('状态已保存');
+}
+
+function updateStats() {
+    const today = new Date().toISOString().split('T')[0];
+    const todayBows = data.bows.filter(x => x.date === today).reduce((a,b) => a + b.count, 0);
+    document.getElementById('todayBows').textContent = todayBows;
+    
+    const weekAgo = new Date(Date.now() - 7*86400000).toISOString().split('T')[0];
+    const weekBows = data.bows.filter(x => x.date >= weekAgo).reduce((a,b) => a + b.count, 0);
+    document.getElementById('weekBows').textContent = weekBows;
+    document.getElementById('totalBows').textContent = data.bows.reduce((a,b) => a + b.count, 0);
+    
+    // 显示本周记录
+    let html = '<div style="font-size:14px;line-height:2">';
+    data.bows.slice(-7).forEach(b => {
+        html += `<div>${b.date}: ${b.count}拜</div>`;
+    });
+    if (data.body.length) {
+        const last = data.body[data.body.length - 1];
+        html += `<div style="margin-top:10px;color:var(--primary)">最新体重: ${last.weight}kg (${last.context})</div>`;
+    }
+    html += '</div>';
+    document.getElementById('weekStats').innerHTML = html;
+}
+
+function exportData() {
+    const blob = new Blob([JSON.stringify(data)], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `health-${new Date().toISOString().split('T')[0]}.json`;
+    a.click();
+    show('数据已导出');
+}
+
+function clearData() {
+    if (confirm('确定清空所有数据？')) {
+        localStorage.removeItem('healthData');
+        data = {bows:[],body:[],cycle:{},status:[]};
+        show('数据已清空');
+        location.reload();
+    }
+}
+
+function save() { localStorage.setItem('healthData', JSON.stringify(data)); }
+function show(m) { const t = document.getElementById('toast'); t.textContent = m; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 2000); }
+
+// 初始化
+updatePhase();
+updateStats();
+// 设置今天日期
+document.getElementById('periodDate').value = new Date().toISOString().split('T')[0];
+</script>
+
+</body>
+</html>
